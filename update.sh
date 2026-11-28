@@ -212,6 +212,17 @@ fix_miniupnpd() {
     fi
 }
 
+fix_ath11k_mesh_offload_compile() {
+    # backports 7.2 NSS patch adds .config_mesh_offload_path to ath11k_ops but
+    # the matching ieee80211_ops member is gated by CPTCFG_MAC80211_MESH.
+    # With the no-WiFi config this breaks the build; drop the unused callback.
+    local target_dir="$BUILD_DIR/package/kernel/mac80211/patches/nss/ath11k"
+    local patch_file="999-fix-ath11k-nss-mesh-offload.patch"
+    if [ -d "$target_dir" ] && [ -f "$BASE_PATH/patches/$patch_file" ]; then
+        install -Dm644 "$BASE_PATH/patches/$patch_file" "$target_dir/$patch_file"
+    fi
+}
+
 change_dnsmasq2full() {
     if ! grep -q "dnsmasq-full" $BUILD_DIR/include/target.mk; then
         sed -i 's/dnsmasq/dnsmasq-full/g' ./include/target.mk
@@ -912,6 +923,7 @@ main() {
     # fix_build_for_openssl
     update_ath11k_fw
     # fix_mkpkg_format_invalid
+    fix_ath11k_mesh_offload_compile
     change_cpuusage
     update_tcping
     add_ax6600_led
