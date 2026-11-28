@@ -906,12 +906,29 @@ fix_samba4() {
 
 fix_iptables_module_clash() {
     local nf_mk="$BUILD_DIR/package/kernel/linux/modules/netfilter.mk"
-    if [ -f "$nf_mk" ]; then
-        # Kernel 6.18: kmod-iptables (legacy) and kmod-nf-ipt both package
-        # ip_tables.ko/x_tables.ko -> opkg install clash. kmod-nf-ipt alone
-        # already ships both modules, so drop the legacy dependency.
-        sed -i 's/DEPENDS:=+!LINUX_6_12:kmod-iptables/DEPENDS:=/' "$nf_mk"
+    if [ ! -f "$nf_mk" ]; then
+        return 0
     fi
+
+    # Normalize line endings so the range patterns below always match.
+    sed -i 's/\r$//' "$nf_mk"
+
+    # Kernel > 6.12: kmod-iptables carries the KCONFIG symbols that build
+    # ip_tables.ko/x_tables.ko, but its FILES clash with kmod-nf-ipt.
+    # Keep it as a hidden build-only dependency; kmod-nf-ipt remains the
+    # only package shipping those two modules.
+    awk '
+        /^define KernelPackage\/iptables$/ { in_iptables=1; print; next }
+        in_iptables && /^endef$/ { in_iptables=0; print; next }
+        in_iptables && /^  FILES:=/ { print "  FILES:="; in_files=1; next }
+        in_iptables && in_files && /^  AUTOLOAD:=/ { print "  AUTOLOAD:="; in_files=0; next }
+        in_iptables && in_files { next }
+        { print }
+    ' "$nf_mk" > "${nf_mk}.tmp" && mv "${nf_mk}.tmp" "$nf_mk"
+
+    # The previous attempt removed this dependency; restore it so the
+    # legacy netfilter modules are compiled again.
+    sed -i '/^define KernelPackage\/nf-ipt$/,/^endef$/ s/^  DEPENDS:=$/  DEPENDS:=+!LINUX_6_12:kmod-iptables/' "$nf_mk"
 }
 
 main() {
