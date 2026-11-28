@@ -904,6 +904,16 @@ fix_samba4() {
     fi
 }
 
+fix_iptables_module_clash() {
+    local nf_mk="$BUILD_DIR/package/kernel/linux/modules/netfilter.mk"
+    if [ -f "$nf_mk" ]; then
+        # Kernel 6.18: kmod-iptables (legacy) and kmod-nf-ipt both package
+        # ip_tables.ko/x_tables.ko -> opkg install clash. kmod-nf-ipt alone
+        # already ships both modules, so drop the legacy dependency.
+        sed -i 's/DEPENDS:=+!LINUX_6_12:kmod-iptables/DEPENDS:=/' "$nf_mk"
+    fi
+}
+
 main() {
     clone_repo
     clean_up
@@ -919,6 +929,7 @@ main() {
     add_wifi_default_set
     update_default_lan_addr
     remove_something_nss_kmod
+    fix_iptables_module_clash
     update_affinity_script
     # fix_build_for_openssl
     update_ath11k_fw
