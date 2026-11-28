@@ -1,0 +1,59 @@
+From: WorkBuddy <workbuddy@localhost>
+Subject: [PATCH] ath11k: drop NSS mesh offload callback for no-mesh builds
+
+backports 7.2 NSS patch 300 adds .config_mesh_offload_path to ath11k_ops
+under CPTCFG_ATH11K_NSS_MESH_SUPPORT, but the matching ieee80211_ops
+member is added only under CPTCFG_MAC80211_MESH. When mesh is disabled the
+build fails with:
+
+  drivers/net/wireless/ath/ath11k/mac.c:10798:10: error:
+  'const struct ieee80211_ops' has no member named 'config_mesh_offload_path'
+
+Remove the unused callback (the target configuration has no WiFi/mesh) so
+the firmware image can be built.
+
+---
+ drivers/net/wireless/ath/ath11k/mac.c | 25 -------------------------
+ 1 file changed, 25 deletions(-)
+
+--- a/drivers/net/wireless/ath/ath11k/mac.c
++++ b/drivers/net/wireless/ath/ath11k/mac.c
+@@ -10692,28 +10692,6 @@ static int ath11k_mac_op_sta_state(struct ieee80211_hw *hw,
+ 	return ret;
+ }
+ 
+-#ifdef CPTCFG_ATH11K_NSS_MESH_SUPPORT
+-static void
+-ath11k_mac_op_config_mesh_offload_path(struct ieee80211_hw *hw,
+-				       struct ieee80211_vif *vif,
+-				       enum ieee80211_mesh_path_offld_cmd cmd,
+-				       struct ieee80211_mesh_path_offld *path)
+-{
+-	struct ath11k *ar = hw->priv;
+-	struct ath11k_vif *arvif = ath11k_vif_to_arvif(vif);
+-	int ret;
+-
+-	if (arvif->ar->ab->nss.debug_mode) {
+-		ret = 0;
+-		return;
+-	}
+-
+-	ret = ath11k_nss_mesh_config_path(ar, arvif, cmd, path);
+-	if (ret)
+-		ath11k_warn(ar->ab, "failed to configure path entry to mesh table %d\n", ret);
+-}
+-#endif
+-
+ static const struct ieee80211_ops ath11k_ops = {
+ 	.tx				= ath11k_mac_op_tx,
+ 	.wake_tx_queue			= ieee80211_handle_wake_tx_queue,
+@@ -10794,9 +10775,6 @@ static const struct ieee80211_ops ath11k_ops = {
+ 	.set_sar_specs			= ath11k_mac_op_set_bios_sar_specs,
+ 	.remain_on_channel		= ath11k_mac_op_remain_on_channel,
+ 	.cancel_remain_on_channel	= ath11k_mac_op_cancel_remain_on_channel,
+-#ifdef CPTCFG_ATH11K_NSS_MESH_SUPPORT
+-	.config_mesh_offload_path       = ath11k_mac_op_config_mesh_offload_path,
+-#endif
+ };
+ 
+ static void ath11k_mac_update_ch_list(struct ath11k *ar,
