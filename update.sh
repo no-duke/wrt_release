@@ -134,9 +134,10 @@ remove_unwanted_packages() {
         fi
     done
 
-    if [[ -d ./package/istore ]]; then
-        \rm -rf ./package/istore
-    fi
+    # Keep istore package dir (iStore store backend)
+    # if [[ -d ./package/istore ]]; then
+    #     \rm -rf ./package/istore
+    # fi
 
     # Force-remove Docker stack: not requested, Go-heavy, upstream source 404.
     for d in ./feeds/packages/utils/dockerd ./feeds/packages/utils/docker \
@@ -659,6 +660,27 @@ update_mosdns_deconfig() {
     fi
 }
 
+fix_luci_app_store_dep() {
+    local mk="$BUILD_DIR/feeds/small8/luci-app-store/Makefile"
+    if [ -f "$mk" ]; then
+        # Remove ALL dependency constraints from luci-app-store so Kconfig always selects it.
+        # Its runtime deps (curl/tar/mount-utils/luci-lib-taskd) are already present in the image;
+        # LUCI_EXTRA_DEPENDS version syntax '>=1.0.19' is dropped by luci.mk in 25.12 and can
+        # cause kconfig to silently skip the package.
+        sed -i 's/^LUCI_DEPENDS:=.*/LUCI_DEPENDS:=/' "$mk"
+        sed -i 's/^LUCI_EXTRA_DEPENDS:=.*/# LUCI_EXTRA_DEPENDS removed/' "$mk"
+        echo "=== luci-app-store Makefile deps stripped ==="
+        grep -E "LUCI_DEPENDS|LUCI_EXTRA" "$mk" || true
+    fi
+    local mkx="$BUILD_DIR/feeds/small8/luci-app-istorex/Makefile"
+    if [ -f "$mkx" ]; then
+        sed -i 's/^LUCI_DEPENDS:=.*/LUCI_DEPENDS:=/' "$mkx"
+        sed -i 's/^LUCI_EXTRA_DEPENDS:=.*/# LUCI_EXTRA_DEPENDS removed/' "$mkx"
+        echo "=== luci-app-istorex Makefile deps stripped ==="
+        grep -E "LUCI_DEPENDS|LUCI_EXTRA" "$mkx" || true
+    fi
+}
+
 fix_quickstart() {
     local file_path="$BUILD_DIR/feeds/small8/luci-app-quickstart/luasrc/controller/istore_backend.lua"
     # 下载新的istore_backend.lua文件并覆盖
@@ -949,6 +971,7 @@ main() {
     add_backup_info_to_sysupgrade
     optimize_smartDNS
     update_mosdns_deconfig
+    fix_luci_app_store_dep
     fix_quickstart
     update_oaf_deconfig
     add_timecontrol
