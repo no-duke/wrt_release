@@ -24,7 +24,7 @@ FEEDS_CONF="feeds.conf.default"
 GOLANG_REPO="https://github.com/sbwml/packages_lang_golang"
 GOLANG_BRANCH="24.x"
 THEME_SET="argon"
-LAN_ADDR="192.168.1.1"
+LAN_ADDR="192.168.12.1"
 
 clone_repo() {
     if [[ ! -d $BUILD_DIR ]]; then
@@ -698,7 +698,7 @@ add_gecoosac() {
     local gecoosac_dir="$BUILD_DIR/package/openwrt-gecoosac"
     # 删除旧的目录（如果存在）
     rm -rf "$gecoosac_dir" 2>/dev/null
-    git clone --depth 1 https://github.com/lwb1978/openwrt-gecoosac.git "$gecoosac_dir"
+    timeout 60 git clone --depth 1 https://github.com/lwb1978/openwrt-gecoosac.git "$gecoosac_dir" || echo "skip gecoosac (repo unavailable)"
 }
 
 update_proxy_app_menu_location() {
