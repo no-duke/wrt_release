@@ -138,16 +138,6 @@ remove_unwanted_packages() {
         \rm -rf ./package/istore
     fi
 
-    # Force-remove Docker stack: not requested, Go-heavy, upstream source 404.
-    for d in ./feeds/packages/utils/dockerd ./feeds/packages/utils/docker \
-             ./feeds/packages/utils/docker-compose ./feeds/packages/utils/containerd \
-             ./feeds/packages/utils/runc ./feeds/small8/dockerd ./feeds/small8/docker \
-             ./feeds/small8/containerd ./feeds/small8/runc \
-             ./feeds/luci/applications/luci-app-docker \
-             ./feeds/luci/applications/luci-app-dockerman; do
-        [[ -d "$d" ]] && \rm -rf "$d"
-    done
-
     # ipq60xx不支持NSS offload mnet_rx
     # if grep -q "nss_packages" "$BUILD_DIR/$FEEDS_CONF"; then
     #     rm -rf "$BUILD_DIR/feeds/nss_packages/wwan"
