@@ -655,8 +655,21 @@ update_mosdns_deconfig() {
 fix_luci_app_store_dep() {
     local mk="$BUILD_DIR/feeds/small8/luci-app-store/Makefile"
     if [ -f "$mk" ]; then
-        sed -i 's/+libuci-lua //g' "$mk"
-        echo "luci-app-store: dropped stale libuci-lua dependency"
+        # Remove ALL dependency constraints from luci-app-store so Kconfig always selects it.
+        # Its runtime deps (curl/tar/mount-utils/luci-lib-taskd) are already present in the image;
+        # LUCI_EXTRA_DEPENDS version syntax '>=1.0.19' is dropped by luci.mk in 25.12 and can
+        # cause kconfig to silently skip the package.
+        sed -i 's/^LUCI_DEPENDS:=.*/LUCI_DEPENDS:=/' "$mk"
+        sed -i 's/^LUCI_EXTRA_DEPENDS:=.*/# LUCI_EXTRA_DEPENDS removed/' "$mk"
+        echo "=== luci-app-store Makefile deps stripped ==="
+        grep -E "LUCI_DEPENDS|LUCI_EXTRA" "$mk" || true
+    fi
+    local mkx="$BUILD_DIR/feeds/small8/luci-app-istorex/Makefile"
+    if [ -f "$mkx" ]; then
+        sed -i 's/^LUCI_DEPENDS:=.*/LUCI_DEPENDS:=/' "$mkx"
+        sed -i 's/^LUCI_EXTRA_DEPENDS:=.*/# LUCI_EXTRA_DEPENDS removed/' "$mkx"
+        echo "=== luci-app-istorex Makefile deps stripped ==="
+        grep -E "LUCI_DEPENDS|LUCI_EXTRA" "$mkx" || true
     fi
 }
 
