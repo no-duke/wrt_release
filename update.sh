@@ -650,6 +650,17 @@ update_mosdns_deconfig() {
     fi
 }
 
+# small8 luci-app-store depends on libuci-lua which no longer exists in openwrt-25.12 feeds.
+# kconfig silently drops luci-app-store (and luci-app-istorex which depends on it) when deps unmet.
+# luci-base already provides the Lua uci bindings, so drop this stale dep.
+fix_luci_app_store_dep() {
+    local mk="$BUILD_DIR/feeds/small8/luci-app-store/Makefile"
+    if [ -f "$mk" ]; then
+        sed -i 's/+libuci-lua //g' "$mk"
+        echo "luci-app-store: dropped stale libuci-lua dependency"
+    fi
+}
+
 fix_quickstart() {
     local file_path="$BUILD_DIR/feeds/small8/luci-app-quickstart/luasrc/controller/istore_backend.lua"
     # 下载新的istore_backend.lua文件并覆盖
@@ -940,6 +951,7 @@ main() {
     add_backup_info_to_sysupgrade
     optimize_smartDNS
     update_mosdns_deconfig
+    fix_luci_app_store_dep
     fix_quickstart
     update_oaf_deconfig
     add_timecontrol
