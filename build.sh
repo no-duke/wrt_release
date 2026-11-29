@@ -44,13 +44,6 @@ $BASE_PATH/update.sh "$REPO_URL" "$REPO_BRANCH" "$BASE_PATH/$BUILD_DIR" "$COMMIT
 cd "$BASE_PATH/$BUILD_DIR"
 make defconfig
 
-# Force-disable the entire Docker stack after defconfig: upstream dockerd-28.2.2
-# source returns 404 on all mirrors, it is Go-heavy, not requested, and bloats image.
-# defconfig re-selects dockerd via luci-app-docker dependencies, so strip it here.
-for s in docker dockerd docker-compose containerd runc luci-app-docker luci-app-dockerman luci-i18n-dockerman-zh-cn luci-lib-docker; do
-    sed -i "s/^CONFIG_PACKAGE_${s}=[ym]/# CONFIG_PACKAGE_${s} is not set/" .config
-done
-
 if grep -qE "^CONFIG_TARGET_x86_64=y" "$CONFIG_FILE"; then
     DISTFEEDS_PATH="$BASE_PATH/$BUILD_DIR/package/emortal/default-settings/files/99-distfeeds.conf"
     if [ -d "${DISTFEEDS_PATH%/*}" ] && [ -f "$DISTFEEDS_PATH" ]; then
