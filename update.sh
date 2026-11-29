@@ -134,10 +134,9 @@ remove_unwanted_packages() {
         fi
     done
 
-    # Keep istore package dir (iStore store backend) - do not delete
-    # if [[ -d ./package/istore ]]; then
-    #     \rm -rf ./package/istore
-    # fi
+    if [[ -d ./package/istore ]]; then
+        \rm -rf ./package/istore
+    fi
 
     # ipq60xx不支持NSS offload mnet_rx
     # if grep -q "nss_packages" "$BUILD_DIR/$FEEDS_CONF"; then
