@@ -159,6 +159,17 @@ remove_unwanted_packages() {
     fi
 }
 
+# Pin sing-box to v1.12.9: small8 ships 1.15.0-alpha.15 which requires Go >=1.26.11,
+# but the feed toolchain is Go 1.24.13. v1.12.9 (go 1.23.1) builds cleanly and is stable.
+pin_singbox() {
+    local mk="./feeds/small8/sing-box/Makefile"
+    if [ -f "$mk" ]; then
+        sed -i 's/^PKG_UPSTREAM_VERSION:=.*/PKG_UPSTREAM_VERSION:=1.12.9/' "$mk"
+        sed -i 's/^PKG_HASH:=.*/PKG_HASH:=7db58b28e93d1f7dde0565fd2a2d82979d18a82df48623a0a99455278cd5c372/' "$mk"
+        echo "sing-box pinned to v1.12.9 (Go 1.23 compatible)"
+    fi
+}
+
 update_golang() {
     if [[ -d ./feeds/packages/lang/golang ]]; then
         \rm -rf ./feeds/packages/lang/golang
@@ -909,6 +920,7 @@ main() {
     reset_feeds_conf
     update_feeds
     remove_unwanted_packages
+    pin_singbox
     update_homeproxy
     fix_default_set
     fix_miniupnpd
