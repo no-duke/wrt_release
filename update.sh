@@ -22,7 +22,7 @@ COMMIT_HASH=$4
 
 FEEDS_CONF="feeds.conf.default"
 GOLANG_REPO="https://github.com/sbwml/packages_lang_golang"
-GOLANG_BRANCH="24.x"
+GOLANG_BRANCH="26.x"
 THEME_SET="argon"
 LAN_ADDR="192.168.12.1"
 
@@ -920,7 +920,6 @@ main() {
     reset_feeds_conf
     update_feeds
     remove_unwanted_packages
-    pin_singbox
     update_homeproxy
     fix_default_set
     fix_miniupnpd
