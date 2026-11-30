@@ -160,14 +160,19 @@ remove_unwanted_packages() {
     fi
 }
 
-# Pin sing-box to v1.12.9: small8 ships 1.15.0-alpha.15 which requires Go >=1.26.11,
-# but the feed toolchain is Go 1.24.13. v1.12.9 (go 1.23.1) builds cleanly and is stable.
+# Pin sing-box to STABLE v1.14.6 (instead of small8's 1.15.0-alpha.15).
+# v1.14.6 is the latest STABLE release; go.mod requires go 1.26.0 (matches GOLANG_BRANCH=26.x).
+# Both small8 patches (100-fix-dns-tcp-close, 110-homeproxy-dns-ipv6-by-outbound)
+# apply cleanly to 1.14.6 (verified by patch -p1 --dry-run: all hunks succeed).
+# PKG_HASH is SHA256 of the official codeload tarball (verified against alpha hash method).
 pin_singbox() {
     local mk="./feeds/small8/sing-box/Makefile"
     if [ -f "$mk" ]; then
-        sed -i 's/^PKG_UPSTREAM_VERSION:=.*/PKG_UPSTREAM_VERSION:=1.12.9/' "$mk"
-        sed -i 's/^PKG_HASH:=.*/PKG_HASH:=7db58b28e93d1f7dde0565fd2a2d82979d18a82df48623a0a99455278cd5c372/' "$mk"
-        echo "sing-box pinned to v1.12.9 (Go 1.23 compatible)"
+        sed -i 's/^PKG_UPSTREAM_VERSION:=.*/PKG_UPSTREAM_VERSION:=1.14.6/' "$mk"
+        sed -i 's/^PKG_HASH:=.*/PKG_HASH:=46ba93259c6e3301f85a7b492aa9c061157ed215da52f1b7d73b0f4cdf9c809d/' "$mk"
+        echo "sing-box pinned to STABLE v1.14.6 (Go 1.26)"
+    else
+        echo "WARN: sing-box Makefile not found, pin skipped"
     fi
 }
 
@@ -947,6 +952,7 @@ main() {
     update_feeds
     remove_unwanted_packages
     update_homeproxy
+    pin_singbox
     fix_default_set
     fix_miniupnpd
     update_golang
@@ -973,13 +979,13 @@ main() {
     fix_compile_coremark
     update_dnsmasq_conf
     add_backup_info_to_sysupgrade
-    optimize_smartDNS
-    update_mosdns_deconfig
+    # optimize_smartDNS  # stable build: smartdns disabled
+    # update_mosdns_deconfig  # stable build: mosdns not enabled
     fix_luci_app_store_dep
     fix_quickstart
-    update_oaf_deconfig
-    add_timecontrol
-    add_gecoosac
+    # stable build: skip unused plugins (timecontrol/gecoosac) to reduce clone time
+    # add_timecontrol
+    # add_gecoosac
     update_lucky
     fix_rust_compile_error
     # update_smartdns 暂不更新，openwrt-smartdns不适配
