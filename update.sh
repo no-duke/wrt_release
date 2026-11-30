@@ -691,13 +691,11 @@ fix_luci_app_store_dep() {
 }
 
 fix_quickstart() {
-    local file_path="$BUILD_DIR/feeds/small8/luci-app-quickstart/luasrc/controller/istore_backend.lua"
-    # 下载新的istore_backend.lua文件并覆盖
-    if [ -f "$file_path" ]; then
-        \rm -f "$file_path"
-        curl -L https://gist.githubusercontent.com/puteulanus/1c180fae6bccd25e57eb6d30b7aa28aa/raw/istore_backend.lua \
-            -o "$file_path"
-    fi
+    # FIX: 不要用 gist 旧版 istore_backend.lua 覆盖 feed 原版。
+    # gist 版硬编码 TCP 127.0.0.1:3038，而 quickstart 0.18 只开 unix socket
+    # /var/run/quickstart/http.sock —— 覆盖后前端 500、iStore 商店和首页全挂。
+    # small8 feed 原版本身就是 unix socket 版，与 quickstart 0.18 匹配，保留即可。
+    echo "fix_quickstart: keep feed's unix-socket istore_backend.lua (skip gist override)"
 }
 
 update_oaf_deconfig() {
