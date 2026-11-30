@@ -1,0 +1,27 @@
+#!/bin/sh
+# 994_m2_network: 固化刷机后现场修复 (2026-11-30)
+#   1. WAN DNS 换公共 DNS (运营商 DNS 慢导致 quickstart 联网检测卡"检测中")
+#   2. ZeroTier 自动加入用户网络 + 接口入 lan 防火墙区域 (zt* 通配)
+# 注意: 不固化 identity secret, 每台设备身份须独立, 首启自动生成。
+
+# --- WAN 公共 DNS ---
+uci -q set network.wan.peerdns='0'
+uci -q del network.wan.dns
+uci -q add_list network.wan.dns='223.5.5.5'
+uci -q add_list network.wan.dns='119.29.29.29'
+uci -q commit network
+
+# --- ZeroTier: 启用 + 加入网络 ---
+uci -q set zerotier.global.enabled='1'
+uci -q set zerotier.global.fw_allow_input='1'
+uci -q set zerotier.12ac4a1e718b634a='network'
+uci -q set zerotier.12ac4a1e718b634a.id='12ac4a1e718b634a'
+uci -q set zerotier.12ac4a1e718b634a.allow_global='1'
+uci -q commit zerotier
+
+# --- 防火墙: zt* 接口并入 lan 区域 (fw4 支持通配) ---
+uci -q del_list firewall.@zone[0].device='zt*'
+uci -q add_list firewall.@zone[0].device='zt*'
+uci -q commit firewall
+
+exit 0
