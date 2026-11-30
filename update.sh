@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# ============================================================
+# 兆能 M2 稳定版 - 已固化刷机后现场修复 (2026-11-30)
+#   1. istore_backend.lua: unix socket + 本机设备过滤 (fix_quickstart 用本地 patches/istore_backend.lua)
+#   2. Argon 主色 #5e72e4 (patches/990_set_argon_primary)
+#   3. LED 只亮电源灯 + taskd 目录 (patches/993_m2_custom)
+#   4. rc.local 兜底 (install 到 package/base-files/files/etc/rc.local)
+# 使用前: 把 patches/ 下文件放到 $BASE_PATH/patches/
+# ============================================================
 
 set -e
 set -o errexit
@@ -222,6 +230,8 @@ fix_default_set() {
 
     install -Dm755 "$BASE_PATH/patches/990_set_argon_primary" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/990_set_argon_primary"
     install -Dm755 "$BASE_PATH/patches/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
+    install -Dm755 "$BASE_PATH/patches/993_m2_custom" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/993_m2_custom"
+    install -Dm644 "$BASE_PATH/rc.local" "$BUILD_DIR/package/base-files/files/etc/rc.local"
 
     if [ -f "$BUILD_DIR/package/emortal/autocore/files/tempinfo" ]; then
         if [ -f "$BASE_PATH/patches/tempinfo" ]; then
@@ -691,11 +701,10 @@ fix_luci_app_store_dep() {
 }
 
 fix_quickstart() {
-    # FIX: 不要用 gist 旧版 istore_backend.lua 覆盖 feed 原版。
-    # gist 版硬编码 TCP 127.0.0.1:3038，而 quickstart 0.18 只开 unix socket
-    # /var/run/quickstart/http.sock —— 覆盖后前端 500、iStore 商店和首页全挂。
-    # small8 feed 原版本身就是 unix socket 版，与 quickstart 0.18 匹配，保留即可。
-    echo "fix_quickstart: keep feed's unix-socket istore_backend.lua (skip gist override)"
+    # 用本地修复版覆盖: unix socket(替代TCP3038) + CPU温度注入 + 本机设备动态过滤
+    local dst="$BUILD_DIR/feeds/small8/luci-app-quickstart/luasrc/controller/istore_backend.lua"
+    install -Dm644 "$BASE_PATH/patches/istore_backend.lua" "$dst"
+    echo "=== istore_backend.lua replaced with fixed version ==="
 }
 
 update_oaf_deconfig() {
