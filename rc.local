@@ -1,0 +1,7 @@
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+mkdir -p /var/log/tasks
+echo 1 > /sys/class/leds/blue:power/brightness 2>/dev/null
+
+exit 0
