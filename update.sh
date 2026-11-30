@@ -233,6 +233,24 @@ fix_default_set() {
     install -Dm755 "$BASE_PATH/patches/993_m2_custom" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/993_m2_custom"
     install -Dm644 "$BASE_PATH/rc.local" "$BUILD_DIR/package/base-files/files/etc/rc.local"
 
+    # ==== OTA 在线更新 (首页"固件信息"卡片) ====
+    # 基于 iStoreOS luci-app-ota 的 /usr/bin/ota，改造为走 api.github.com 资产下载
+    # (github.com 国内不可达，api.github.com 可达)。发布新固件时在
+    # no-duke/wrt_release 建 Release 并附 assets: sysupgrade.bin + version.latest.v2
+    # + version.index.v2 + <版本串>.log；latest.v2 首行须含设备完整版本串
+    # (DISTRIB_RELEASE-DISTRIB_REVISION 全串，含编译哈希) 才判"已是最新"。
+    install -Dm755 "$BASE_PATH/patches/ota_m2" "$BUILD_DIR/package/base-files/files/usr/bin/ota"
+    mkdir -p "$BUILD_DIR/package/base-files/files/lib/upgrade"
+    cat > "$BUILD_DIR/package/base-files/files/lib/upgrade/ota.sh" <<'OTAEOF'
+#!/bin/sh
+# M2 custom OTA source: GitHub latest release (via api.github.com)
+export_ota_url() {
+    OTA_URL_BASE="https://github.com/no-duke/wrt_release/releases/latest/download"
+}
+OTAEOF
+    mkdir -p "$BUILD_DIR/package/base-files/files/etc/config"
+    printf "config global 'network'\n\toption ipv4 '1'\n" > "$BUILD_DIR/package/base-files/files/etc/config/ota"
+
     if [ -f "$BUILD_DIR/package/emortal/autocore/files/tempinfo" ]; then
         if [ -f "$BASE_PATH/patches/tempinfo" ]; then
             \cp -f "$BASE_PATH/patches/tempinfo" "$BUILD_DIR/package/emortal/autocore/files/tempinfo"
