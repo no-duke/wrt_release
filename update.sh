@@ -231,6 +231,7 @@ fix_default_set() {
     install -Dm755 "$BASE_PATH/patches/990_set_argon_primary" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/990_set_argon_primary"
     install -Dm755 "$BASE_PATH/patches/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
     install -Dm755 "$BASE_PATH/patches/993_m2_custom" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/993_m2_custom"
+    install -Dm755 "$BASE_PATH/patches/994_m2_network" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/994_m2_network"
     install -Dm644 "$BASE_PATH/rc.local" "$BUILD_DIR/package/base-files/files/etc/rc.local"
 
     # ==== OTA 在线更新 (首页"固件信息"卡片) ====
