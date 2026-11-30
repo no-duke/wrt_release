@@ -1,0 +1,22 @@
+#!/bin/sh
+# LED: 弱电箱主路由, 只亮电源灯, 其余全关
+uci -q delete system.led_wan
+uci -q delete system.led_wlan2g
+uci -q delete system.led_wlan5g
+uci -q delete system.led_lan
+uci set system.led_power=led
+uci set system.led_power.name='Power'
+uci set system.led_power.sysfs='blue:power'
+uci set system.led_power.trigger='none'
+uci set system.led_power.default='1'
+for n in wan lan mesh wlan2g wlan5g; do
+  uci set system.led_off_$n=led
+  uci set system.led_off_$n.name="$n-off"
+  uci set system.led_off_$n.sysfs="blue:$n"
+  uci set system.led_off_$n.trigger='none'
+  uci set system.led_off_$n.default='0'
+done
+uci commit system
+# taskd 需要此目录 (内存盘, 重启丢失)
+mkdir -p /var/log/tasks
+exit 0
