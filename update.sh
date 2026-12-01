@@ -251,6 +251,11 @@ export_ota_url() {
 OTAEOF
     mkdir -p "$BUILD_DIR/package/base-files/files/etc/config"
     printf "config global 'network'\n\toption ipv4 '1'\n" > "$BUILD_DIR/package/base-files/files/etc/config/ota"
+    # LuCI 界面 (系统→OTA 在线更新页面, 已中文化文案)
+    install -Dm644 "$BASE_PATH/patches/ota_luci_controller.lua" "$BUILD_DIR/package/base-files/files/usr/lib/lua/luci/controller/admin/ota.lua"
+    mkdir -p "$BUILD_DIR/package/base-files/files/usr/lib/lua/luci/view/admin_system"
+    install -Dm644 "$BASE_PATH/patches/ota_luci_view.htm" "$BUILD_DIR/package/base-files/files/usr/lib/lua/luci/view/admin_system/ota.htm"
+    install -Dm644 "$BASE_PATH/patches/ota_luci_flashing.htm" "$BUILD_DIR/package/base-files/files/usr/lib/lua/luci/view/admin_system/ota_flashing.htm"
 
     if [ -f "$BUILD_DIR/package/emortal/autocore/files/tempinfo" ]; then
         if [ -f "$BASE_PATH/patches/tempinfo" ]; then
