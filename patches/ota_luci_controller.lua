@@ -13,7 +13,7 @@ function index()
 
   entry({"admin", "system", "ota"}, alias("admin", "system", "ota", "index"), _("OTA"), 69)
   entry({"admin", "system", "ota", "index"}, post_on({ apply = "1" }, "action_ota"), _("OTA"), 1)
-  entry({"admin", "system", "ota", "config"}, cbi("admin_system/ota_config"), _("Configuration"), 2)
+  -- config 子页已移除: ota_config CBI 模型官方未发布, OTA 源固化于 /lib/upgrade/ota.sh
   entry({"admin", "system", "ota", "check"}, post("action_check"))
   entry({"admin", "system", "ota", "download"}, post("action_download"))
   entry({"admin", "system", "ota", "progress"}, call("action_progress"))
